@@ -1,0 +1,31 @@
+# Build results
+bin/
+obj/
+out/
+publish/
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.swp
+
+# NuGet packages
+packages/
+*.nupkg
+*.snupkg
+
+# Local config & secrets
+WhatTheForkMVC/appsettings.json
+WhatTheForkMVC/appsettings.*.local.json
+WhatTheForkMVC/Properties/PublishProfiles/
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db

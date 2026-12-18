@@ -1,0 +1,177 @@
+
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    ViewData["Title"] = "Search Results";
+    ViewData["Restaurant"] = "";
+    ViewData["Description"] = "";
+    ViewData["Rating"] = "";
+    ViewData["Cuisine"] = "";
+    ViewData["Address"] = "";
+    ViewData["City"] = "";
+    ViewData["State"] = "";
+    ViewData["Zip"] = "";
+    ViewData["Phone"] = "";
+    ViewData["Email"] = "";
+    ViewData["Web"] = "";
+    ViewData["Owner"] = "";
+    ViewData["Price"] = "";
+    ViewData["PriceRating"] = "";
+    ViewData["Overall"] = "";
+    ViewData["Service"] = "";
+    ViewData["Atmo"] = "";
+    Layout = "~/Views/ResultCardView.cshtml";
+    ViewData["Food"] = "";
+    ViewData["Caption"] = "";
+    var imagePath = "";
+}
+<head>
+  <script src="~/Scripts/jquery-3.7.1.min.js" type="text/javascript"></script>
+  	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.css">
+	<script type="importmap">
+		{"imports": {"leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.js"}}
+	</script>
+   <script type="importmap">
+	{"imports": {"leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.js"}}
+</script>
+<script src="/e2e/fixtures/leaflet.js"></script>
+<link rel="stylesheet" href="/dist/geosearch.css" />
+
+</head>
+    <style>
+      #map {
+        width: 600px;
+        height: 400px;
+      }
+    </style>
+    <!-- the ESM bundle imports "leaflet", the import map points it at the
+         ESM build of the page's Leaflet version -->
+    <script>
+      document.write(
+        '<script type="importmap">' +
+          JSON.stringify({ imports: { leaflet: window.e2eLeaflet.esm } }) +
+          '<\/script>',
+      );
+    </script>
+<div class="container search-main">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5">
+            
+            <div class="account-card">
+                <h2 class="filter-title">Search Results</h2>
+
+                <form asp-controller="ResultCardController" asp-action="Submit" method="post">
+                    <div class="account-field">
+                        <input id="restaurant" name="restaurant" type="number" class="form-text" />
+                        <label for="restid" class="filter-label">Input the restaurant ID here</label>
+
+                        <br />
+
+                     <label for="label1" class="filter-label">Name</label>
+                        <label for="restname" class="filter-label">@ViewData["Restaurant"]</label>
+
+                             <label for="label1" class="filter-label">Description</label>
+
+                        <label for="restdesc" class="filter-label">@ViewData["Description"]</label>
+
+                             <label for="label1" class="filter-label">Star Rating</label>
+                        <label for="restrate" class="filter-label">@ViewData["Rating"]</label>
+                             <label for="label1" class="filter-label">Service Rating</label>
+                      <label for="restprice" class="filter-label">@ViewData["Service"] </label>
+                           <label for="label1" class="filter-label">Food Rating</label>
+                      <label for="restprice" class="filter-label">@ViewData["Food"] </label>
+                           <label for="label1" class="filter-label">Atmosphere Rating</label>
+                      <label for="restprice" class="filter-label">@ViewData["Atmo"] </label>
+                        
+                     
+                        <img src="@ViewBag.ImageData">
+
+                        <body>
+                       <div id="map"></div>
+
+					 <script type="module">
+					   import * as Leaflet from 'leaflet';
+					   import * as GeoSearch from '/dist/geosearch.module.js';
+					
+					   window.events = [];
+					   window.GeoSearch = GeoSearch;
+					   window.map = new Leaflet.Map('map').setView([52, 5], 8);
+					   window.map.on('geosearch/showlocation', (e) =>
+					     window.events.push({
+					       type: 'geosearch/showlocation',
+					       label: e.location.label,
+					     }),
+					   );
+					   window.ready = true;
+					 </script>
+                        </body>
+                 
+     <label for="label1" class="filter-label">Cuisine</label>
+                        <label for="restc" class="filter-label">@ViewData["Cuisine"] </label>
+
+                             <label for="label1" class="filter-label">Address</label>
+                     <label for="resta" class="filter-label">@ViewData["Address"] </label>
+                          <label for="label1" class="filter-label">City</label>
+                     <label for="restcity" class="filter-label">@ViewData["City"] </label>
+                          <label for="label1" class="filter-label">State</label>
+                     <label for="reststate" class="filter-label">@ViewData["State"] </label>
+
+                          <label for="label1" class="filter-label">Zip Code</label>
+                     <label for="restzip" class="filter-label">@ViewData["Zip"] </label>
+                          <label for="label1" class="filter-label">Phone Number</label>
+                    <label for="restp" class="filter-label">@ViewData["Phone"] </label>
+                         <label for="label1" class="filter-label">Email</label>
+                    <label for="restmail" class="filter-label">@ViewData["Email"] </label>
+                         <label for="label1" class="filter-label">Website URL</label>
+                     <label for="restweb" class="filter-label">@ViewData["Web"] </label>
+                          <label for="label1" class="filter-label">Owner</label>
+                     <label for="restowner" class="filter-label">@ViewData["Owner"] </label>
+                          <label for="label1" class="filter-label">Price Range</label>
+                      <label for="restprice" class="filter-label">@ViewData["Price"] </label>
+                           <label for="label1" class="filter-label">Overall Rating</label>
+                      <label for="restprice" class="filter-label">@ViewData["Overall"] </label>
+                           <label for="label1" class="filter-label">Price Rating</label>
+                      <label for="restprice" class="filter-label">@ViewData["PriceRating"] </label>
+
+
+
+                       <img src="@ViewBag.ImageData2" />
+                       <table class="gallery-grid">
+                           <thead>
+                               <tr>
+                                   <th>
+                                      Image
+                                   </th>
+                                   <th> Caption
+
+									</th>
+                               </tr>
+                           </thead>
+                           <tbody>
+                                @foreach (var image in ViewBag.Items)
+                                    {
+                                       <tr>
+                                           <td>
+                                                <img src= @image["ImageData"] />
+                                           </td>
+                                           <td>
+                                               @image["Caption"]
+                                           </td>
+                                       </tr>
+                                    }
+                                </tbody>
+                       </table>
+                
+
+
+                    <input type="submit" value="ViewMore" class="btn btn-wtf w-100 mt-3" id="btnView" />
+                    
+                    <input type="submit" value="Submit" class="btn btn-wtf w-100 mt-3" id="btnSubmit"/></div>
+                    
+                </form>
+            </div>
+         
+        </div>
+    </div>
+        </div>

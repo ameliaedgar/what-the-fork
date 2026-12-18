@@ -1,0 +1,314 @@
+@using System.Data
+@using WhatTheForkMVC.Classes.Restaurant
+@model Restaurant
+@{
+    DataSet dsCuisines = (DataSet)ViewData["Cuisines"];
+    String[,] states = (String[,])ViewData["States"];
+    DataTable hours = (DataTable)ViewData["Hours"];
+    DataTable socialLinks = (DataTable)ViewData["SocialLinks"];
+    DataSet dsPhotos = (DataSet)ViewData["Photos"];
+    String[] priceNames = { "Choose a price level", "$ (inexpensive)", "$$", "$$$", "$$$$ (very expensive)" };
+
+    String eyebrow = "Get started";
+    String pageTitle = "Add Your Restaurant";
+    String saveText = "Add my restaurant";
+    ViewData["Title"] = "Add Your Restaurant";
+
+    if (Model.RestaurantID > 0)
+    {
+        eyebrow = "Your listing";
+        pageTitle = Model.RestaurantName;
+        saveText = "Save changes";
+        ViewData["Title"] = "My Restaurant";
+    }
+}
+<div class="search-hero">
+    <div class="container">
+        <p class="eyebrow">@eyebrow</p>
+        <h1>@pageTitle</h1>
+    </div>
+</div>
+
+<div class="container search-main">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+
+            @if (ViewData["MessageTitle"] != null)
+            {
+                <div class="account-card text-center">
+                    <h2 class="filter-title">@ViewData["MessageTitle"]</h2>
+                    <p class="filter-hint">@ViewData["MessageText"]</p>
+                    <a class="btn btn-wtf" href="@Url.Content(ViewData["MessageLink"].ToString())">@ViewData["MessageLinkText"]</a>
+                </div>
+            }
+            else
+            {
+                @if (ViewData["Message"] != null)
+                {
+                    <span class="success-message d-block">@ViewData["Message"]</span>
+                }
+                @if (ViewData["Error"] != null)
+                {
+                    <span class="validation-summary d-block">@Html.Raw(ViewData["Error"])</span>
+                }
+
+                @if (Model.RestaurantID > 0)
+                {
+                    <p class="text-end mb-3">
+                        <a class="btn btn-outline-light btn-sm" asp-controller="Restaurant" asp-action="Profile" asp-route-id="@Model.RestaurantID">View my restaurant's page</a>
+                    </p>
+                }
+
+                <form method="post" asp-controller="Restaurant" asp-action="ManageRestaurant">
+                    <div class="account-card manage-card">
+                        <h2 class="filter-title">Restaurant details</h2>
+                        <p class="filter-hint">Fill in every box unless it says (optional).</p>
+
+                        <div class="account-field">
+                            <label for="restaurantName" class="filter-label">Restaurant name</label>
+                            <input type="text" id="restaurantName" name="restaurantName" class="form-control mt-1" maxlength="100" value="@Model.RestaurantName" />
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 account-field">
+                                <label for="cuisineID" class="filter-label">Cuisine</label>
+                                <select id="cuisineID" name="cuisineID" class="form-select mt-1">
+                                    <option value="0">Choose a cuisine</option>
+                                    @foreach (DataRow row in dsCuisines.Tables[0].Rows)
+                                    {
+                                        int cuisineID = Convert.ToInt32(row["CuisineID"]);
+                                        <option value="@cuisineID" selected="@(Model.CuisineID == cuisineID)">@row["CuisineName"]</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 account-field">
+                                <label for="priceRange" class="filter-label">Price level</label>
+                                <select id="priceRange" name="priceRange" class="form-select mt-1">
+                                    @for (int i = 0; i < priceNames.Length; i++)
+                                    {
+                                        <option value="@i" selected="@(Model.PriceRange == i)">@priceNames[i]</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="account-field">
+                            <label for="description" class="filter-label">Description</label>
+                            <textarea id="description" name="description" class="form-control mt-1" rows="5" maxlength="2000">@Model.Description</textarea>
+                            <p class="filter-hint mt-1 mb-0">Tell diners what makes your restaurant special.</p>
+                        </div>
+
+                        <div class="account-field mb-0">
+                            <label for="ownerName" class="filter-label">Owner or chef (optional)</label>
+                            <input type="text" id="ownerName" name="ownerName" class="form-control mt-1" maxlength="100" value="@Model.OwnerName" />
+                        </div>
+                    </div>
+
+                    <div class="account-card manage-card">
+                        <h2 class="filter-title">Location and contact</h2>
+
+                        <div class="account-field">
+                            <label for="streetAddress" class="filter-label">Street address</label>
+                            <input type="text" id="streetAddress" name="streetAddress" class="form-control mt-1" maxlength="150" value="@Model.StreetAddress" />
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-5 account-field">
+                                <label for="city" class="filter-label">City</label>
+                                <input type="text" id="city" name="city" class="form-control mt-1" maxlength="60" value="@Model.City" />
+                            </div>
+                            <div class="col-md-4 account-field">
+                                <label for="state" class="filter-label">State</label>
+                                <select id="state" name="state" class="form-select mt-1">
+                                    <option value="">Choose a state</option>
+                                    @for (int i = 0; i < states.GetLength(0); i++)
+                                    {
+                                        <option value="@states[i, 0]" selected="@(Model.State == states[i, 0])">@states[i, 1]</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3 account-field">
+                                <label for="zipCode" class="filter-label">ZIP code</label>
+                                <input type="text" id="zipCode" name="zipCode" class="form-control mt-1" maxlength="10" value="@Model.ZipCode" />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 account-field">
+                                <label for="phone" class="filter-label">Phone</label>
+                                <input type="tel" id="phone" name="phone" class="form-control mt-1" maxlength="20" placeholder="(215) 555-0123" value="@Model.Phone" />
+                            </div>
+                            <div class="col-md-6 account-field">
+                                <label for="email" class="filter-label">Email (optional)</label>
+                                <input type="text" id="email" name="email" class="form-control mt-1" maxlength="100" value="@Model.Email" />
+                                <p class="filter-hint mt-1 mb-0">Shown on your restaurant's page for diners who want to get in touch.</p>
+                            </div>
+                        </div>
+
+                        <div class="account-field mb-0">
+                            <label for="websiteUrl" class="filter-label">Website (optional)</label>
+                            <input type="text" id="websiteUrl" name="websiteUrl" class="form-control mt-1" maxlength="200" placeholder="https://" value="@Model.WebsiteUrl" />
+                        </div>
+                    </div>
+
+                    <div class="account-card manage-card">
+                        <h2 class="filter-title">Hours</h2>
+                        <p class="filter-hint">Enter the opening and closing time for each day, or check Closed.</p>
+                        <div class="table-responsive">
+                            <table class="table align-middle results-grid manage-grid">
+                                <thead>
+                                    <tr class="grid-header">
+                                        <th>Day</th>
+                                        <th>Opens</th>
+                                        <th>Closes</th>
+                                        <th>Closed</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (DataRow row in hours.Rows)
+                                    {
+                                        int day = Convert.ToInt32(row["DayOfWeek"]);
+                                        <tr class="grid-row">
+                                            <td class="restaurant-name">@row["Day"]</td>
+                                            <td><input type="time" name="openTimes" class="form-control form-control-sm" value="@row["OpenTime"]" aria-label="@row["Day"] opens" /></td>
+                                            <td><input type="time" name="closeTimes" class="form-control form-control-sm" value="@row["CloseTime"]" aria-label="@row["Day"] closes" /></td>
+                                            <td><input type="checkbox" name="closedDays" value="@day" class="form-check-input" checked="@(Convert.ToBoolean(row["IsClosed"]))" aria-label="@row["Day"] closed" /></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="account-card manage-card">
+                        <h2 class="filter-title">Social media (optional)</h2>
+                        <p class="filter-hint">Paste the full link to each page you have.</p>
+                        <div class="table-responsive">
+                            <table class="table align-middle results-grid manage-grid">
+                                <thead>
+                                    <tr class="grid-header">
+                                        <th>Site</th>
+                                        <th>Link</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (DataRow row in socialLinks.Rows)
+                                    {
+                                        <tr class="grid-row">
+                                            <td class="restaurant-name">@row["PlatformName"]</td>
+                                            <td>
+                                                <input type="hidden" name="platformIDs" value="@row["PlatformID"]" />
+                                                <input type="hidden" name="platformNames" value="@row["PlatformName"]" />
+                                                <input type="text" name="links" class="form-control form-control-sm" maxlength="200" placeholder="https://" value="@row["LinkUrl"]" aria-label="@row["PlatformName"] link" />
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-wtf w-100">@saveText</button>
+                    <p class="account-switch"><a asp-controller="Dashboard" asp-action="Index">Back to my dashboard</a></p>
+                </form>
+
+                <div class="account-card manage-card mt-4">
+                    <h2 class="filter-title">Photos</h2>
+
+                    @if (Model.RestaurantID == 0)
+                    {
+                        <p class="filter-hint mb-0">Save your restaurant first. Then you can upload a logo, a profile photo and gallery photos here.</p>
+                    }
+                    else
+                    {
+                        <p class="filter-hint">Upload one photo at a time. The logo and the profile photo replace the ones you have now, and
+                            gallery photos are added to your gallery. Photos have to be .jpg, .gif or .png files up to 1 MB.</p>
+
+                        @if (ViewData["PhotoMessage"] != null)
+                        {
+                            <span class="success-message d-block">@ViewData["PhotoMessage"]</span>
+                        }
+                        @if (ViewData["PhotoError"] != null)
+                        {
+                            <span class="validation-summary d-block">@Html.Raw(ViewData["PhotoError"])</span>
+                        }
+
+                        <form method="post" asp-controller="Restaurant" asp-action="UploadPhoto" enctype="multipart/form-data">
+                            <div class="row">
+                                <div class="col-md-6 account-field">
+                                    <label for="photo" class="filter-label">Photo</label>
+                                    <input type="file" id="photo" name="photo" class="form-control mt-1" accept=".jpg,.jpeg,.gif,.png" />
+                                </div>
+                                <div class="col-md-6 account-field">
+                                    <label for="photoType" class="filter-label">Use it as</label>
+                                    <select id="photoType" name="photoType" class="form-select mt-1">
+                                        <option value="Gallery">A gallery photo</option>
+                                        <option value="Logo">My logo</option>
+                                        <option value="Profile">My profile (cover) photo</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="account-field">
+                                <label for="caption" class="filter-label">Caption</label>
+                                <input type="text" id="caption" name="caption" class="form-control mt-1" maxlength="200" />
+                                <p class="filter-hint mt-1 mb-0">Say what the photo shows.</p>
+                            </div>
+
+                            <button type="submit" class="btn btn-wtf">Upload photo</button>
+                        </form>
+
+                        @if (ViewData["ConfirmDeletePhoto"] != null)
+                        {
+                            <div class="account-card confirm-card mt-3">
+                                <p>@ViewData["ConfirmDeletePhoto"]</p>
+                                <form method="post" asp-controller="Restaurant" asp-action="DeletePhoto">
+                                    <input type="hidden" name="photoID" value="@ViewData["DeletePhotoID"]" />
+                                    <button type="submit" class="btn btn-wtf">Yes, delete it</button>
+                                    <a asp-controller="Restaurant" asp-action="ManageRestaurant" class="btn btn-outline-light">No, keep it</a>
+                                </form>
+                            </div>
+                        }
+
+                        @if (dsPhotos == null || dsPhotos.Tables[0].Rows.Count == 0)
+                        {
+                            <p class="results-criteria mt-3">You haven't uploaded any photos yet.</p>
+                        }
+                        else
+                        {
+                            <div class="table-responsive mt-3">
+                                <table class="table align-middle results-grid manage-grid">
+                                    <thead>
+                                        <tr class="grid-header">
+                                            <th>Photo</th>
+                                            <th>Used as</th>
+                                            <th>Caption</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (DataRow row in dsPhotos.Tables[0].Rows)
+                                        {
+                                            String caption = row["Caption"].ToString();
+                                            if (caption == "")
+                                            {
+                                                caption = "-";
+                                            }
+
+                                            <tr class="grid-row">
+                                                <td><img src="@row["ImageUrl"]" class="manage-photo" alt="@row["Caption"]" /></td>
+                                                <td>@row["PhotoType"]</td>
+                                                <td class="muted-cell">@caption</td>
+                                                <td><a asp-controller="Restaurant" asp-action="ConfirmDeletePhoto" asp-route-id="@row["PhotoID"]" asp-route-photoType="@row["PhotoType"]" class="btn-delete">Delete</a></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

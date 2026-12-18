@@ -19,7 +19,7 @@
 
 Built as the final capstone (**Part 3**) for **CIS 3342 — Server-Side Web Application Development** at Temple University (Fall 2026), **What the Fork** migrated an earlier two-tier ASP.NET Web Forms restaurant app into a modern, full-stack **ASP.NET Core 8.0 MVC** application.
 
-Rather than stopping at basic CRUD, the platform brings together three distinct user journeys — **anonymous visitors**, **verified reviewers**, and **restaurant representatives** — with an internal REST API, real-time WebSocket updates, cached geospatial services, and an AI concierge strictly grounded in the application's own SQL Server database.
+Beyond standard database-backed forms and listings, the application serves **anonymous visitors**, **verified reviewers**, and **restaurant representatives** — combining an internal REST API, real-time SignalR updates, cached mapping and geocoding, and a recommendation assistant grounded directly in its SQL Server database.
 
 ### Core Design Principles
 
